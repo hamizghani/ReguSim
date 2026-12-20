@@ -1,12 +1,14 @@
-# ReguSim Migration Progress
+# Local inference and graph storage migration
+
+These notes track the migration from hosted services to local infrastructure. For current installation steps, see [Quick start](../README.md#quick-start). For planned work, see the [roadmap](../ROADMAP.md).
 
 ## Overview
 Migration from Zep Cloud + DashScope (Alibaba Qwen API) to local Neo4j CE + Ollama.
 
 ## PHASE 0 — Scaffolding (COMPLETE)
-- **TASK-001**: Created `LLMClient` abstraction (`backend/app/llm/client.py`) — Ollama-backed, sync, supports chat + embedding
-- **TASK-002**: Created `NERExtractor` (`backend/app/llm/ner_extractor.py`) — local NER/RE via LLM, ontology-guided
-- **TASK-003**: Created `EmbeddingService` (`backend/app/llm/embedding.py`) — nomic-embed-text via Ollama, 768d vectors
+- **TASK-001**: Created `LLMClient` abstraction (`backend/app/utils/llm_client.py`) — Ollama-backed, sync, supports chat + embedding
+- **TASK-002**: Created `NERExtractor` (`backend/app/storage/ner_extractor.py`) — local NER/RE via LLM, ontology-guided
+- **TASK-003**: Created `EmbeddingService` (`backend/app/storage/embedding_service.py`) — nomic-embed-text via Ollama, 768d vectors
 
 ## PHASE 1 — Storage Layer (COMPLETE)
 - **TASK-004**: Created `GraphStorage` abstract interface (`backend/app/storage/graph_storage.py`)
@@ -42,9 +44,9 @@ Migration from Zep Cloud + DashScope (Alibaba Qwen API) to local Neo4j CE + Olla
 ## Files Created (New)
 | File | Replaces | Status |
 |------|----------|--------|
-| `backend/app/llm/client.py` | DashScope API calls | Done |
-| `backend/app/llm/ner_extractor.py` | Zep Cloud NER | Done |
-| `backend/app/llm/embedding.py` | Zep Cloud embeddings | Done |
+| `backend/app/utils/llm_client.py` | DashScope API calls | Done |
+| `backend/app/storage/ner_extractor.py` | Zep Cloud NER | Done |
+| `backend/app/storage/embedding_service.py` | Zep Cloud embeddings | Done |
 | `backend/app/storage/graph_storage.py` | Zep Cloud SDK interface | Done |
 | `backend/app/storage/neo4j_storage.py` | Zep Cloud backend | Done |
 | `backend/app/services/entity_reader.py` | `zep_entity_reader.py` | Done |
