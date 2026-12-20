@@ -160,6 +160,9 @@ def split_text_into_chunks(
     Returns:
         List of text chunks
     """
+    if chunk_size <= 0 or not 0 <= overlap < chunk_size:
+        raise ValueError("Require chunk_size > 0 and 0 <= overlap < chunk_size")
+
     if len(text) <= chunk_size:
         return [text] if text.strip() else []
 
@@ -171,10 +174,10 @@ def split_text_into_chunks(
 
         # Try to split at sentence boundaries
         if end < len(text):
-            # Find nearest sentence ending
+            # Only split where the next window will advance past start.
             for sep in ['。', '！', '？', '.\n', '!\n', '?\n', '\n\n', '. ', '! ', '? ']:
                 last_sep = text[start:end].rfind(sep)
-                if last_sep != -1 and last_sep > chunk_size * 0.3:
+                if last_sep != -1 and last_sep > chunk_size * 0.3 and last_sep + len(sep) > overlap:
                     end = start + last_sep + len(sep)
                     break
 
@@ -186,4 +189,3 @@ def split_text_into_chunks(
         start = end - overlap if end < len(text) else len(text)
 
     return chunks
-

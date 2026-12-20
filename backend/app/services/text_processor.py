@@ -1,8 +1,6 @@
-"""
-Textatmanageserveservice
-"""
+"""Prepare policy documents for graph extraction."""
 
-from typing import List, Optional
+from typing import List
 from ..utils.file_parser import FileParser, split_text_into_chunks
 
 
@@ -35,17 +33,7 @@ class TextProcessor:
     
     @staticmethod
     def preprocess_text(text: str) -> str:
-        """
-        preatmanageText
-        - moveexceptmanyremainingspacewhite
-        - markprepareconvertswitchperform
-        
-        Args:
-            text: sourcestartText
-            
-        Returns:
-            atmanageaftersText
-        """
+        """Normalize line endings, blank lines and surrounding whitespace."""
         import re
         
         # Normalize line breaks
@@ -68,4 +56,3 @@ class TextProcessor:
             "total_lines": text.count('\n') + 1,
             "total_words": len(text.split()),
         }
-
