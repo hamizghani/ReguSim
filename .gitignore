@@ -2,13 +2,15 @@
 .DS_Store
 Thumbs.db
 
-# 环境变量（保护敏感信息）
+# Local configuration and credentials
 .env
 .env.local
 .env.*.local
 .env.development
 .env.test
 .env.production
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -36,26 +38,29 @@ yarn-error.log*
 *.swp
 *.swo
 
-# 测试
+# Test reports
 .pytest_cache/
 .coverage
 htmlcov/
+coverage/
+.ruff_cache/
+.mypy_cache/
 
 # Cursor
 .cursor/
 .claude/
 
-# 文档与测试程序
+# Local notes and experiments
 mydoc/
 mytest/
 
-# 日志文件
+# Runtime logs
 backend/logs/
 *.log
 
-# 上传文件
+# Uploaded documents
 backend/uploads/
 
-# Docker 数据
+# Local runtime environments
 data/backend/venv311/
 backend/venv311/

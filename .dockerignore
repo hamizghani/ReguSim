@@ -4,6 +4,11 @@
 .cursor
 .DS_Store
 .env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/.venv
 
 node_modules
 frontend/node_modules
@@ -21,3 +26,12 @@ frontend/dist
 frontend/.vite
 
 backend/uploads
+backend/logs
+backend/venv311
+data/backend/venv311
+**/*.log
+coverage
+htmlcov
+static/image
+examples
+tests
