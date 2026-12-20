@@ -2,15 +2,15 @@
 
 ## Current State (v0.2.0)
 
-Fully local fork running on Neo4j CE + Ollama. All Zep Cloud dependencies removed. Core pipeline works: upload text → build knowledge graph → entity extraction → simulation → report generation.
+The current development setup uses Neo4j and Ollama. Docker Compose defaults to CPU with an optional NVIDIA overlay. See the [setup instructions](README.md#quick-start) and [changelog](CHANGELOG.md). The milestones below are proposals.
 
 ---
 
 ## Near Term
 
 ### v0.3.0 — Stability & Python Compatibility
-- [ ] Fix `camel-oasis` / `camel-ai` compatibility with Python 3.12+ (currently requires <3.12)
-- [ ] Add Docker Compose GPU auto-detection (fallback to CPU-only Ollama)
+- [ ] Test CAMEL and OASIS on Python 3.12+ alongside the Python 3.11 baseline
+- [ ] Test both CPU and NVIDIA Compose configurations on clean installations
 - [ ] Connection resilience: auto-reconnect to Neo4j on transient failures
 - [ ] Add `/api/status` endpoint showing Neo4j connection state, Ollama model availability, and disk usage
 - [ ] Structured logging with JSON output option
@@ -64,16 +64,9 @@ Fully local fork running on Neo4j CE + Ollama. All Zep Cloud dependencies remove
 
 ---
 
-## Hardware Tiers
+## Benchmark plan
 
-| Tier | RAM | GPU VRAM | Recommended Model | Expected Performance |
-|------|-----|----------|-------------------|---------------------|
-| Minimal | 8 GB | — (CPU only) | qwen2.5:3b | Slow, basic NER quality |
-| Light | 16 GB | 6-8 GB | qwen2.5:7b | Usable for small graphs |
-| Standard | 32 GB | 12-16 GB | qwen2.5:14b | Good for most use cases |
-| Power | 64 GB | 24+ GB | qwen2.5:32b | Full quality, fast |
-
----
+Record model tag, quantization, RAM, GPU, input size, agent count and time per round before publishing hardware recommendations.
 
 ## Contributing
 
@@ -83,4 +76,4 @@ This project is AGPL-3.0 licensed. Contributions welcome — especially around:
 - Simulation quality improvements
 - Documentation and tutorials in English
 
-See [GitHub Issues](https://github.com/nikmcfly/ReguSim/issues) for current tasks.
+See [GitHub Issues](https://github.com/hamizghani/ReguSim/issues) for current tasks.

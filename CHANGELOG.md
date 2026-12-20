@@ -1,9 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Guarantee forward progress when a policy document contains a sentence boundary inside the chunk overlap.
+- Correct the frontend logo path and project link, and align Node.js requirements with Vite 7.
+
 ## 0.2.0 — Payment API rollout example and local setup
 
 - Compare two payment gateway rollout schedules in a standalone browser simulation with an adjustable deadline.
-- Reproduce the example with a dependency-free JavaScript model and Node.js tests. The README includes a video and a fictional consultation draft for the separate agent workflow.
+- Reproduce the example with a dependency-free JavaScript model and Node.js tests. Use the fictional consultation draft as input to the separate agent workflow.
 - Use Node.js 22 in the development image for Vite 7. Docker Compose now resolves internal services by name, binds published ports to loopback and disables Flask debug mode.
 - Enable NVIDIA acceleration with the optional `compose.gpu.yml` overlay. CPU is the default.
 

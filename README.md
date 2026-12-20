@@ -3,43 +3,18 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998)](backend/pyproject.toml)
 [![Vue 3](https://img.shields.io/badge/Vue-3-218664)](frontend/package.json)
 [![Neo4j](https://img.shields.io/badge/Neo4j-5.18-3257a8)](docker-compose.yml)
-[![License](https://img.shields.io/badge/license-AGPL--3.0-575b68)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-575b68)](LICENSE.txt)
 
-Explore how banks, fintech providers, regulators and consumers might respond to a proposed change in Indonesian financial regulation. ReguSim turns policy documents into a knowledge graph, simulates stakeholder interactions and generates an impact report for review.
+ReguSim is a local research application for exploring proposed financial regulations in Indonesia. It builds a knowledge graph from a policy draft, creates stakeholder profiles and runs a multi-agent simulation using OASIS. You can inspect the simulated actions, read an impact report and question individual agents.
 
-[Watch the MP4](https://github.com/hamizghani/ReguSim/raw/master/docs/media/rollout.mp4) · [Try the example](#try-the-example) · [Run the full application](#run-the-full-application) · [Architecture](#architecture)
+[Quick start](#quick-start) · [Example policy](examples/rollout/proposal.md) · [Architecture](#architecture) · [Roadmap](ROADMAP.md)
 
-## Can 12 payment providers meet a six-week deadline?
-
-[![Animated simulation comparing sequential testing with early sandbox access over ten weeks](docs/media/rollout.gif)](docs/media/rollout.mp4)
-
-The animation uses a **standalone, deterministic example** with synthetic data. It illustrates a rollout decision independently of the language model. The full application below uses document extraction and OASIS agents.
-
-Three gateways open in weeks 2, 4 and 5. Each serves four providers. In a sequential rollout, providers wait for their gateway to open before testing. An early sandbox lets them test from week zero, though they still need a live gateway to launch.
-
-| Scenario | Launch week for each provider | Live by week 6 | Last launch |
-| --- | --- | ---: | ---: |
-| Sequential | Gateway opening + testing time | 6 of 12 | Week 10 |
-| Early sandbox | Later of gateway opening and testing completion | 12 of 12 | Week 5 |
-
-The sandbox result assumes that all test work transfers to the live gateway. Real integrations may require retesting. These figures describe the example only.
-
-## Try the example
+## Quick start
 
 ```sh
 git clone https://github.com/hamizghani/ReguSim.git
 cd ReguSim
 ```
-
-Open [examples/rollout/index.html](examples/rollout/index.html) **from the local checkout** in a browser. Choose a scenario, set the deadline and press **Run**. Each cell shows the scheduled launch week for one provider. Change the deadline to week 4 to see which providers still depend on the last gateway.
-
-The [model](examples/rollout/model.js) has no external dependencies. Run its tests with Node.js 22 or later.
-
-```sh
-node --test tests/rollout.test.cjs
-```
-
-## Run the full application
 
 Use Docker Compose v2. The default configuration runs on CPU. Local inference can be slow and the default 32B model needs substantial memory and disk space. For a smaller model, set `LLM_MODEL_NAME=qwen2.5:7b` in `.env` and use the same tag in the pull command.
 
@@ -72,6 +47,8 @@ For NVIDIA acceleration, add `-f docker-compose.yml -f compose.gpu.yml` immediat
 
 Agent responses are generated hypotheses. They can vary between runs and do not represent official positions, measured behavior or regulatory advice.
 
+For a small numerical baseline, see the [rollout calculator](examples/rollout/README.md). It runs separately from the agent simulation.
+
 ## Architecture
 
 | Stage | Implementation | Responsibility |
@@ -84,7 +61,7 @@ Agent responses are generated hypotheses. They can vary between runs and do not 
 
 ### Local development
 
-Use Python 3.11+, uv, Node.js 22.12+ and npm. Start Neo4j and Ollama and pull the two models as above. Leave the app container stopped to free ports 3000 and 5001. The host settings in [.env.example](.env.example) point to localhost. Compose-specific overrides use the `DOCKER_` prefix.
+Use Python 3.11, uv, Node.js 22.12+ and npm. Start Neo4j and Ollama and pull the two models as above. Leave the app container stopped to free ports 3000 and 5001. The host settings in [.env.example](.env.example) point to localhost. Compose-specific overrides use the `DOCKER_` prefix.
 
 ```sh
 npm run setup:all
@@ -93,10 +70,19 @@ npm run dev
 npm run build
 ```
 
+### Tests
+
+Run the document chunking and rollout tests from the repository root. These checks do not require model downloads, Neo4j or npm dependencies.
+
+```sh
+python -m unittest discover -s backend/tests -v
+npm test
+```
+
 For an existing Compose installation, see the [configuration changes](CHANGELOG.md) before upgrading. Keep development services on a trusted machine and use non-sensitive documents for experiments.
 
 ## License and attribution
 
 ReguSim adapts [MiroFish](https://github.com/666ghj/MiroFish) by [666ghj](https://github.com/666ghj), originally supported by [Shanda Group](https://www.shanda.com/), for Indonesian financial policy scenarios. It uses [OASIS](https://github.com/camel-ai/oasis) from CAMEL-AI. This fork uses Neo4j and Ollama for graph storage and local inference and includes an English interface.
 
-Distributed under the [GNU Affero General Public License v3.0](LICENSE).
+Distributed under the [GNU Affero General Public License v3.0](LICENSE.txt).
