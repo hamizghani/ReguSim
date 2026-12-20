@@ -1,217 +1,102 @@
-<div align="center">
-
-<img src="./static/image/regusim-banner.png" alt="ReguSim" width="100%"/>
-
 # ReguSim
 
-**AI-Powered Regulatory Impact Assessment Platform for Indonesian Financial Regulation**
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998)](backend/pyproject.toml)
+[![Vue 3](https://img.shields.io/badge/Vue-3-218664)](frontend/package.json)
+[![Neo4j](https://img.shields.io/badge/Neo4j-5.18-3257a8)](docker-compose.yml)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-575b68)](LICENSE)
 
-*Multi-agent swarm simulation that predicts how stakeholders — regulators, banks, fintech, and the public — will react to proposed regulations. Entirely local, entirely private.*
+Explore how banks, fintech providers, regulators and consumers might respond to a proposed change in Indonesian financial regulation. ReguSim turns policy documents into a knowledge graph, simulates stakeholder interactions and generates an impact report for review.
 
-[![Docker](https://img.shields.io/badge/Docker-Build-2496ED?style=flat-square&logo=docker&logoColor=white)](https://hub.docker.com/)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](./LICENSE)
+[Watch the MP4](https://github.com/hamizghani/ReguSim/raw/master/docs/media/rollout.mp4) · [Try the example](#try-the-example) · [Run the full application](#run-the-full-application) · [Architecture](#architecture)
 
-</div>
+## Can 12 payment providers meet a six-week deadline?
 
-## What is ReguSim?
+[![Animated simulation comparing sequential testing with early sandbox access over ten weeks](docs/media/rollout.gif)](docs/media/rollout.mp4)
 
-ReguSim is an AI-powered RegTech platform that uses **Multi-Agent Swarm Simulation** to perform **Regulatory Impact Assessment (RIA)** and **Digital Financial Innovation (IKD) sandbox testing** for Indonesian financial regulation.
+The animation uses a **standalone, deterministic example** with synthetic data. It illustrates a rollout decision independently of the language model. The full application below uses document extraction and OASIS agents.
 
-Upload a regulatory draft, policy proposal, or OJK circular, and ReguSim generates stakeholder agents — representing OJK commissioners, Bank Indonesia officials, fintech founders, bank executives, consumer advocates, and the public — that simulate realistic reactions, debates, and compliance behaviors. The result is a comprehensive RIA report based on predicted stakeholder responses.
+Three gateways open in weeks 2, 4 and 5. Each serves four providers. In a sequential rollout, providers wait for their gateway to open before testing. An early sandbox lets them test from week zero, though they still need a live gateway to launch.
 
-### Key Capabilities
+| Scenario | Launch week for each provider | Live by week 6 | Last launch |
+| --- | --- | ---: | ---: |
+| Sequential | Gateway opening + testing time | 6 of 12 | Week 10 |
+| Early sandbox | Later of gateway opening and testing completion | 12 of 12 | Week 5 |
 
-| Feature | Description |
-|---|---|
-| **Regulatory Graph** | Extracts regulatory entities (OJK, BI, fintech, banks) and relationships from policy documents. Builds a knowledge graph with Neo4j + GraphRAG. |
-| **Stakeholder Agents** | Generates realistic personas for Indonesian financial stakeholders with behavioral profiles, institutional memory, and regulatory positions. |
-| **Impact Simulation** | Agents interact on simulated platforms: debating, responding to regulations, forming coalitions, shifting positions — tracked in real time. |
-| **RIA Report** | An AI report agent analyzes the simulation, interviews stakeholders, searches the knowledge graph, and generates a structured Regulatory Impact Assessment. |
-| **Stakeholder Chat** | Chat with any simulated stakeholder to explore their reasoning, regulatory concerns, and institutional perspective. |
+The sandbox result assumes that all test work transfers to the live gateway. Real integrations may require retesting. These figures describe the example only.
 
-### Technical Stack
+## Try the example
 
-| Component | Technology |
-|---|---|
-| LLM | **Ollama** (qwen2.5, llama3, etc.) — fully local |
-| Knowledge Graph | **Neo4j Community Edition 5.15** |
-| Embeddings | **nomic-embed-text** via Ollama |
-| Simulation Engine | **OASIS** (camel-ai) |
-| Frontend | Vue 3 + Vite |
-| Backend | Python Flask |
-| Infrastructure | Docker Compose |
-
-## Workflow
-
-1. **Regulatory Graph** — Extracts regulatory entities (regulators, financial institutions, fintech companies, policies) and relationships from your document. Builds a regulatory knowledge graph with Neo4j.
-2. **Stakeholder Setup** — Generates stakeholder agent personas — OJK officials, bank executives, fintech founders, consumer advocates — each with unique institutional perspective, behavioral profile, and regulatory memory.
-3. **Impact Simulation** — Stakeholder agents interact on simulated platforms: debating regulatory proposals, forming compliance strategies, lobbying, and shifting positions. The system tracks sentiment, coalition dynamics, and behavioral shifts in real time.
-4. **RIA Report** — A report agent analyzes the post-simulation stakeholder ecosystem, interviews key agents, searches the knowledge graph for evidence, and generates a structured Regulatory Impact Assessment.
-5. **Stakeholder Chat** — Chat with any simulated stakeholder. Ask an OJK commissioner why they favor a particular enforcement approach, or a fintech founder about compliance challenges. Full institutional memory persists.
-
-## Screenshot
-
-<div align="center">
-<img src="./static/image/regusim-screenshot.jpg" alt="ReguSim — English UI" width="100%"/>
-</div>
-
-## Quick Start
-
-### Prerequisites
-
-- Docker & Docker Compose (recommended), **or**
-- Python 3.11+, Node.js 18+, Neo4j 5.15+, Ollama
-
-### Option A: Docker (easiest)
-
-```bash
-git clone https://github.com/nikmcfly/ReguSim.git
+```sh
+git clone https://github.com/hamizghani/ReguSim.git
 cd ReguSim
+```
+
+Open [examples/rollout/index.html](examples/rollout/index.html) **from the local checkout** in a browser. Choose a scenario, set the deadline and press **Run**. Each cell shows the scheduled launch week for one provider. Change the deadline to week 4 to see which providers still depend on the last gateway.
+
+The [model](examples/rollout/model.js) has no external dependencies. Run its tests with Node.js 22 or later.
+
+```sh
+node --test tests/rollout.test.cjs
+```
+
+## Run the full application
+
+Use Docker Compose v2. The default configuration runs on CPU. Local inference can be slow and the default 32B model needs substantial memory and disk space. For a smaller model, set `LLM_MODEL_NAME=qwen2.5:7b` in `.env` and use the same tag in the pull command.
+
+From the repository root, copy the example configuration on first setup.
+
+```sh
 cp .env.example .env
-
-# Start all services (Neo4j, Ollama, ReguSim)
-docker compose up -d
-
-# Pull the required models into Ollama
-docker exec regusim-ollama ollama pull qwen2.5:32b
-docker exec regusim-ollama ollama pull nomic-embed-text
 ```
 
-Open `http://localhost:3000` — that's it.
+Set `NEO4J_PASSWORD` in `.env` to a unique password of at least 12 characters before starting. Keep the file private. Compose uses service names for connections between containers and publishes the development ports on the local machine only.
 
-### Option B: Manual
-
-**1. Start Neo4j**
-
-```bash
-docker run -d --name neo4j \
-  -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/regusim \
-  neo4j:5.15-community
+```sh
+docker compose up -d neo4j ollama
+docker compose exec ollama ollama pull qwen2.5:32b
+docker compose exec ollama ollama pull nomic-embed-text
+docker compose up -d --build
+docker compose ps
 ```
 
-**2. Start Ollama & pull models**
+Open [localhost:3000](http://localhost:3000). Check [Flask health](http://localhost:5001/health) for API availability and use `docker compose logs -f regusim` to inspect startup. The health endpoint alone does not verify inference or database access.
 
-```bash
-ollama serve &
-ollama pull qwen2.5:32b      # LLM (or qwen2.5:14b for less VRAM)
-ollama pull nomic-embed-text  # Embeddings (768d)
-```
+For NVIDIA acceleration, add `-f docker-compose.yml -f compose.gpu.yml` immediately after `docker compose` in each command. The host must have an NVIDIA-compatible container runtime. To stop the services while keeping volumes, run `docker compose down`.
 
-**3. Configure & run backend**
+### First experiment
 
-```bash
-cp .env.example .env
-# Edit .env if your Neo4j/Ollama are on non-default ports
+1. Upload the [fictional payment API proposal](examples/rollout/proposal.md) or a PDF, Markdown or plain-text policy document.
+2. Ask which providers might miss the deadline and what assumptions would change their assessment.
+3. Review the extracted relationships and stakeholder profiles. Start a simulation and inspect the actions before generating a report.
+4. Compare the report with the source document and interview a simulated stakeholder about any disagreement.
 
-cd backend
-pip install -r requirements.txt
-python run.py
-```
-
-**4. Run frontend**
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-## Configuration
-
-All settings are in `.env` (copy from `.env.example`):
-
-```bash
-# LLM — points to local Ollama (OpenAI-compatible API)
-LLM_API_KEY=ollama
-LLM_BASE_URL=http://localhost:11434/v1
-LLM_MODEL_NAME=qwen2.5:32b
-
-# Neo4j
-NEO4J_URI=bolt://localhost:7687
-NEO4J_USER=neo4j
-NEO4J_PASSWORD=regusim
-
-# Embeddings
-EMBEDDING_MODEL=nomic-embed-text
-EMBEDDING_BASE_URL=http://localhost:11434
-```
-
-Works with any OpenAI-compatible API — swap Ollama for Claude, GPT, or any other provider by changing `LLM_BASE_URL` and `LLM_API_KEY`.
+Agent responses are generated hypotheses. They can vary between runs and do not represent official positions, measured behavior or regulatory advice.
 
 ## Architecture
 
-This fork introduces a clean abstraction layer between the application and the graph database:
+| Stage | Implementation | Responsibility |
+| --- | --- | --- |
+| Interface | [Vue 3, Vite and D3](frontend/src) | Upload documents, inspect graph relationships and monitor a simulation. |
+| Extraction | [Flask graph API](backend/app/api/graph.py) | Generate an ontology and start graph-building tasks. |
+| Retrieval | [Neo4j storage](backend/app/storage) | Combine keyword and vector search over entities and relationships. |
+| Simulation | [Simulation API](backend/app/api/simulation.py) | Prepare agent profiles and coordinate OASIS runs. |
+| Analysis | [Report API](backend/app/api/report.py) | Generate impact reports and explore stakeholder perspectives. |
 
-```
-┌─────────────────────────────────────────┐
-│              Flask API                   │
-│  graph.py  simulation.py  report.py     │
-└──────────────┬──────────────────────────┘
-               │ app.extensions['neo4j_storage']
-┌──────────────▼──────────────────────────┐
-│           Service Layer                  │
-│  EntityReader  GraphToolsService         │
-│  GraphMemoryUpdater  ReportAgent         │
-└──────────────┬──────────────────────────┘
-               │ storage: GraphStorage
-┌──────────────▼──────────────────────────┐
-│         GraphStorage (abstract)          │
-│              │                            │
-│    ┌─────────▼─────────┐                │
-│    │   Neo4jStorage     │                │
-│    │  ┌───────────────┐ │                │
-│    │  │ EmbeddingService│ ← Ollama       │
-│    │  │ NERExtractor   │ ← Ollama LLM   │
-│    │  │ SearchService  │ ← Hybrid search │
-│    │  └───────────────┘ │                │
-│    └───────────────────┘                │
-└─────────────────────────────────────────┘
-               │
-        ┌──────▼──────┐
-        │  Neo4j CE   │
-        │  5.15       │
-        └─────────────┘
+### Local development
+
+Use Python 3.11+, uv, Node.js 22.12+ and npm. Start Neo4j and Ollama and pull the two models as above. Leave the app container stopped to free ports 3000 and 5001. The host settings in [.env.example](.env.example) point to localhost. Compose-specific overrides use the `DOCKER_` prefix.
+
+```sh
+npm run setup:all
+npm run dev
+# In a separate terminal, verify the frontend production build
+npm run build
 ```
 
-**Key design decisions:**
+For an existing Compose installation, see the [configuration changes](CHANGELOG.md) before upgrading. Keep development services on a trusted machine and use non-sensitive documents for experiments.
 
-- `GraphStorage` is an abstract interface — swap Neo4j for any other graph DB by implementing one class
-- Dependency injection via Flask `app.extensions` — no global singletons
-- Hybrid search: 0.7 × vector similarity + 0.3 × BM25 keyword search
-- Synchronous NER/RE extraction via local LLM (replaces Zep's async episodes)
-- All original dataclasses and LLM tools (InsightForge, Panorama, Agent Interviews) preserved
+## License and attribution
 
-## Hardware Requirements
+ReguSim adapts [MiroFish](https://github.com/666ghj/MiroFish) by [666ghj](https://github.com/666ghj), originally supported by [Shanda Group](https://www.shanda.com/), for Indonesian financial policy scenarios. It uses [OASIS](https://github.com/camel-ai/oasis) from CAMEL-AI. This fork uses Neo4j and Ollama for graph storage and local inference and includes an English interface.
 
-| Component | Minimum | Recommended |
-|---|---|---|
-| RAM | 16 GB | 32 GB |
-| VRAM (GPU) | 10 GB (14b model) | 24 GB (32b model) |
-| Disk | 20 GB | 50 GB |
-| CPU | 4 cores | 8+ cores |
-
-CPU-only mode works but is significantly slower for LLM inference. For lighter setups, use `qwen2.5:14b` or `qwen2.5:7b`.
-
-## Use Cases
-
-- **Regulatory Impact Assessment (RIA)** — simulate how financial stakeholders will react to a proposed OJK regulation before implementation
-- **IKD Sandbox Testing** — test Digital Financial Innovation (Inovasi Keuangan Digital) scenarios against simulated regulatory and market responses
-- **Policy Stress Testing** — feed policy drafts and observe simulated stakeholder compliance, resistance, and market dynamics
-- **Stakeholder Analysis** — understand how different financial ecosystem participants (regulators, banks, fintech, consumers) will interact under new regulatory conditions
-
-## License
-
-AGPL-3.0 — same as the original ReguSim project. See [LICENSE](./LICENSE).
-
-## Credits & Attribution
-
-ReguSim is built on the [MiroFish](https://github.com/666ghj/MiroFish) multi-agent simulation engine by [666ghj](https://github.com/666ghj), originally supported by [Shanda Group](https://www.shanda.com/). The simulation engine is powered by [OASIS](https://github.com/camel-ai/oasis) from the CAMEL-AI team. ReguSim adapts this technology for Indonesian financial regulatory impact assessment.
-
-**Modifications in this fork:**
-- Backend migrated from Zep Cloud to local Neo4j CE 5.15 + Ollama
-- Entire frontend translated from Chinese to English (20 files, 1,000+ strings)
-- All Zep references replaced with Neo4j across the UI
-- Rebranded to ReguSim
+Distributed under the [GNU Affero General Public License v3.0](LICENSE).
