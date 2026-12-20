@@ -1,7 +1,7 @@
 {
   "name": "regusim",
   "version": "0.2.0",
-  "description": "ReguSim — local-first swarm intelligence engine (Neo4j + Ollama)",
+  "description": "Local multi-agent simulation for Indonesian financial policy research",
   "scripts": {
     "setup": "npm install && cd frontend && npm install",
     "setup:backend": "cd backend && uv sync",
@@ -9,13 +9,14 @@
     "dev": "concurrently --kill-others -n \"backend,frontend\" -c \"green,cyan\" \"npm run backend\" \"npm run frontend\"",
     "backend": "cd backend && uv run python run.py",
     "frontend": "cd frontend && npm run dev",
-    "build": "cd frontend && npm run build"
+    "build": "cd frontend && npm run build",
+    "test": "node --test tests/rollout.test.cjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   },
   "license": "AGPL-3.0"
 }
