@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReguSim | Payment API rollout</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fa;color:#13283d;font:16px Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 40px}
+header,section,footer,.row,.stats,.tabs{display:flex;align-items:center}
+header,section,footer{justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #ccd5dd;color:#506378}
+header b{font-size:23px;color:#143041}
+header b:before{content:'R';display:inline-block;text-align:center;width:32px;line-height:32px;background:#006452;color:white;margin-right:9px;border-radius:8px}
+h1{font: bold 36px Georgia;margin:24px 0 7px}
+p{margin:0 0 22px;color:#455b70;line-height:1.4}
+button,select{font:inherit;cursor:pointer;background:white;border:1px solid #bac9d2;border-radius:6px;padding:10px 15px;color:inherit}
+button[aria-pressed=true],#run{background:#153750;color:white;border-color:#153750}
+.tabs{gap:6px}select{margin-left:8px}
+article{background:white;border:1px solid #d5dfe4;border-radius:12px;padding:24px 28px;margin:20px 0}
+.stats{margin-bottom:24px}
+.stats div{flex:1;color:#54697d}
+strong{display:block;font-size:30px;color:#153750;margin-top:4px}
+.stats div:nth-child(2) strong{color:#006958}
+.row{padding:13px 0;border-top:1px solid #e3e8ed;gap:18px}
+.row b{width:110px}.row small{display:block;font-weight:normal;color:#556477;margin-top:4px}
+.cell{flex:1;background:#eef2f6;border-radius:5px;color:#566579;text-align:center;padding:12px 0;font-weight:bold}
+.ready{background:#c9efe3;color:#005844}
+.late{background:#ffe6c8;color:#874000}
+footer input{flex:1;accent-color:#006958;min-width:110px}
+#note{font-size:16px;margin:16px 0 0}
+#run{min-width:115px}
+@media(max-width:650px){main{padding:16px}article{padding:16px 10px}.row{gap:4px}.row b{width:84px}.stats div,.row,button{font-size:13px}strong{font-size:22px}h1{font-size:28px}.cell{font-size:11px}}
+</style>
+<main>
+<header><b>ReguSim</b><span>Standalone example &nbsp; / &nbsp; Synthetic data</span></header>
+<h1>Payment API rollout</h1>
+<p>Can 12 providers meet the deadline if they depend on three payment gateways?</p>
+<section>
+<div class="tabs"><button id="base">Sequential rollout</button><button id="parallel">Early sandbox</button></div>
+<label>Deadline<select id="deadline"></select></label>
+</section>
+<article>
+<div class="stats" aria-live="polite">
+<div>Current week<strong id="week"></strong></div>
+<div>Providers live<strong id="live"></strong></div>
+<div>Live by deadline<strong id="target"></strong></div>
+</div>
+<div id="rows"></div>
+<p id="note"></p>
+</article>
+<footer>
+<button id="run">Run</button>
+<input type="range" aria-label="Simulation week" id="slider" min="0" max="10" value="0">
+<button id="reset">Reset</button>
+</footer>
+</main>
+<script src="model.js"></script>
+<script>
+const el = id => document.getElementById(id);
+let timer = null, sandbox = false;
+for (let i = 1; i <= 10; i++) el('deadline').add(new Option('Week ' + i, i));
+el('deadline').value = 6;
+
+function render() {
+  const week = Number(el('slider').value);
+  const deadline = Number(el('deadline').value);
+  const data = simulate(week, deadline, sandbox);
+  el('base').setAttribute('aria-pressed', !sandbox);
+  el('parallel').setAttribute('aria-pressed', sandbox);
+  el('week').textContent = week + ' / 10';
+  el('live').textContent = data.ready + ' / ' + data.total;
+  el('target').textContent = data.onTime + ' / ' + data.total;
+  el('rows').innerHTML = data.rows.map(row => {
+    const cells = row.finish.map(w => {
+      const status = week >= w ? (w > deadline ? 'late' : 'ready') : '';
+      const label = status === 'ready' ? 'Live' : status === 'late' ? 'Late' : 'Due';
+      return '<div class="cell ' + status + '">' + label + ' · W' + w + '</div>';
+    });
+    return '<div class="row"><b>' + row.name + '<small>Opens W' + row.weeks + '</small></b>' + cells.join('') + '</div>';
+  }).join('');
+  el('note').textContent = (sandbox ? 'Providers test in parallel with gateway development.' :
+    'Providers start testing when their gateway opens.') + ' All providers go live by week ' + data.lastWeek + '.';
+  el('run').textContent = timer ? 'Pause' : week === 10 ? 'Replay' : 'Run';
+}
+function stop() { clearInterval(timer); timer = null; }
+function reset(mode) { stop(); sandbox = mode; el('slider').value = 0; render(); }
+el('base').onclick = () => reset(false);
+el('parallel').onclick = () => reset(true);
+el('reset').onclick = () => reset(sandbox);
+el('deadline').onchange = render;
+el('slider').oninput = () => { stop(); render(); };
+el('run').onclick = () => {
+  if (timer) stop();
+  else {
+    if (el('slider').value === '10') el('slider').value = 0;
+    timer = setInterval(() => {
+      el('slider').stepUp();
+      if (el('slider').value === '10') stop();
+      render();
+    }, 700);
+  }
+  render();
+};
+render();
+</script>
+</html>
